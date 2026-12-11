@@ -24,6 +24,7 @@ import fr.tvluncher.launcher.data.AppRepository
 import fr.tvluncher.launcher.data.GeoResult
 import fr.tvluncher.launcher.data.ImageSource
 import fr.tvluncher.launcher.data.Prefs
+import fr.tvluncher.launcher.data.Season
 import fr.tvluncher.launcher.data.Wallpapers
 import fr.tvluncher.launcher.data.WeatherRepository
 import fr.tvluncher.launcher.databinding.ActivitySettingsBinding
@@ -143,6 +144,16 @@ class SettingsActivity : AppCompatActivity() {
             )
 
             add(SettingRow.Header(getString(R.string.settings_section_home)))
+            if (Season.isChristmas()) {
+                add(
+                    SettingRow.Toggle(
+                        title = getString(R.string.settings_snow),
+                        summary = getString(R.string.settings_snow_summary),
+                        checked = prefs.snowEnabled,
+                        icon = R.drawable.ic_weather_snow,
+                    ) { prefs.snowEnabled = it; rebuild() }
+                )
+            }
             add(
                 SettingRow.Toggle(
                     title = getString(R.string.settings_night),

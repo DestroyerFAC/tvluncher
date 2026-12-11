@@ -42,6 +42,17 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
+    <!-- Holiday snowfall, over the picture and under everything else. -->
+    <fr.tvluncher.launcher.ui.SnowView
+        android:id="@+id/snow"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:visibility="gone"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
+
     <!-- Darkens the picture while the app grid is up, as tvOS does. -->
     <View
         android:id="@+id/dimLayer"

@@ -26,6 +26,7 @@ enum class ImageSource(val key: String, @StringRes val labelRes: Int) {
     PAINTINGS("paintings", R.string.source_paintings),
     NATURE("nature", R.string.source_nature),
     SPACE("space", R.string.source_space),
+    CHRISTMAS("christmas", R.string.source_christmas),
     MIX("mix", R.string.source_mix);
 
     companion object {
@@ -100,6 +101,13 @@ object Artworks {
         "$FEATURED (landscape OR mountain OR forest OR lake OR waterfall OR coast)",
         "$FEATURED landscape",
     )
+    private val CHRISTMAS_QUERIES = listOf(
+        "$FEATURED (Christmas OR \"Christmas market\" OR \"Christmas tree\" OR snowfall OR \"snowy forest\")",
+        "$FEATURED Christmas",
+    )
+    /** Built-in drawings, rendered to JPEG on first use like any downloaded image. */
+    private const val LOCAL_PREFIX = "local:"
+
     private val SPACE_QUERIES = listOf(
         "$FEATURED (nebula OR galaxy OR \"Milky Way\" OR aurora)",
         "$FEATURED nebula",
@@ -118,6 +126,8 @@ object Artworks {
     /** Wide enough to fill a 16:9 screen without cropping the subject away. */
     private const val MIN_ASPECT = 1.2
     private const val MIN_PAINTINGS = 5
+    private const val LOCAL_WIDTH = 1920
+    private const val LOCAL_HEIGHT = 1080
 
     private val mutex = Mutex()
 
@@ -152,7 +162,7 @@ object Artworks {
             repeat(minOf(MAX_ATTEMPTS, list.size)) { attempt ->
                 val artwork = list[(start + attempt) % list.size]
                 val file = imageFile(context, artwork)
-                if (file.isFile || download(artwork.imageUrl, file)) {
+                if (file.isFile || fetchImage(context, artwork, file)) {
                     prefs.artworkCurrent = artwork.toJson().toString()
                     prune(context, keep = file)
                     return@withContext DisplayedArtwork(artwork, file)
@@ -176,7 +186,7 @@ object Artworks {
             for (step in 1..minOf(PREFETCH_AHEAD, list.size - 1)) {
                 val artwork = list[(today + step) % list.size]
                 val file = imageFile(context, artwork)
-                if (!file.isFile) download(artwork.imageUrl, file)
+                if (!file.isFile) fetchImage(context, artwork, file)
             }
             Artwork.fromJson(prefs.artworkCurrent)?.let { prune(context, keep = imageFile(context, it)) }
         }
@@ -191,6 +201,7 @@ object Artworks {
         val byFile = ImageSource.entries
             .filter { it != ImageSource.MIX }
             .flatMap { readCatalogue(catalogueFile(context, it)) }
+            .plus(localChristmas(context))
             .associateBy { imageFile(context, it).name }
         val current = cached(context)
         val files = dir(context).listFiles { f -> f.name.endsWith(".jpg") && f.length() > 0 }.orEmpty()
@@ -212,8 +223,11 @@ object Artworks {
 
     private fun catalogue(context: Context, source: ImageSource): List<Artwork> {
         if (source == ImageSource.MIX) {
-            // Round-robin, so consecutive days alternate painting / nature / space.
-            val lists = listOf(ImageSource.PAINTINGS, ImageSource.NATURE, ImageSource.SPACE)
+            // Round-robin, so consecutive days alternate painting / nature / space,
+            // with Christmas joining the rotation during the season.
+            val sources = listOf(ImageSource.PAINTINGS, ImageSource.NATURE, ImageSource.SPACE) +
+                if (Season.isChristmas()) listOf(ImageSource.CHRISTMAS) else emptyList()
+            val lists = sources
                 .map { catalogue(context, it) }
                 .filter { it.isNotEmpty() }
             val longest = lists.maxOfOrNull { it.size } ?: 0
@@ -228,6 +242,7 @@ object Artworks {
                 ImageSource.PAINTINGS -> fetchPaintings()
                 ImageSource.NATURE -> NATURE_QUERIES.firstNotEmpty(::fetchCommons)
                 ImageSource.SPACE -> SPACE_QUERIES.firstNotEmpty(::fetchCommons)
+                ImageSource.CHRISTMAS -> CHRISTMAS_QUERIES.firstNotEmpty(::fetchCommons)
                 ImageSource.MIX -> emptyList()
             }
             if (fetched.isNotEmpty()) {
@@ -236,7 +251,47 @@ object Artworks {
             }
         }
         // A stale catalogue still beats none when the network is down.
-        return readCatalogue(file)
+        val remote = readCatalogue(file)
+        if (source != ImageSource.CHRISTMAS) return remote
+        // The drawings go first and work offline; photos alternate with them.
+        val local = localChristmas(context)
+        return (0 until maxOf(local.size, remote.size))
+            .flatMap { i -> listOfNotNull(local.getOrNull(i), remote.getOrNull(i)) }
+    }
+
+    private fun localChristmas(context: Context): List<Artwork> =
+        Wallpapers.christmas.map {
+            Artwork(
+                key = "local-${it.id.replace('_', '-')}",
+                title = context.getString(it.labelRes),
+                credit = context.getString(R.string.app_name),
+                imageUrl = LOCAL_PREFIX + it.id,
+            )
+        }
+
+    /** Downloads, or for a built-in drawing renders, [artwork] into [target]. */
+    private fun fetchImage(context: Context, artwork: Artwork, target: File): Boolean {
+        if (!artwork.imageUrl.startsWith(LOCAL_PREFIX)) return download(artwork.imageUrl, target)
+        val wallpaper = Wallpapers.christmas.firstOrNull { LOCAL_PREFIX + it.id == artwork.imageUrl }
+            ?: return false
+        val temp = File(target.parentFile, target.name + ".part")
+        return try {
+            val drawable = androidx.core.content.ContextCompat.getDrawable(context, wallpaper.drawableRes)
+                ?: return false
+            val bitmap = android.graphics.Bitmap.createBitmap(
+                LOCAL_WIDTH, LOCAL_HEIGHT, android.graphics.Bitmap.Config.ARGB_8888,
+            )
+            drawable.setBounds(0, 0, LOCAL_WIDTH, LOCAL_HEIGHT)
+            drawable.draw(android.graphics.Canvas(bitmap))
+            temp.outputStream().use { bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, it) }
+            bitmap.recycle()
+            temp.renameTo(target)
+        } catch (e: Exception) {
+            Log.w(TAG, "Could not render ${wallpaper.id}", e)
+            false
+        } finally {
+            temp.delete()
+        }
     }
 
     private fun List<String>.firstNotEmpty(fetch: (String) -> List<Artwork>): List<Artwork> {

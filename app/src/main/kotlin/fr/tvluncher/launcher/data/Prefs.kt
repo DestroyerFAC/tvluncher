@@ -80,6 +80,21 @@ class Prefs private constructor(private val context: Context) {
     fun setHiddenFor(profileId: String, value: Set<String>) =
         sp.edit { putStringSet(scoped(KEY_HIDDEN, profileId), value) }
 
+    /** Snow falling over the home screen during the Christmas season. */
+    var snowEnabled: Boolean
+        get() = sp.getBoolean(KEY_SNOW, true)
+        set(value) = sp.edit { putBoolean(KEY_SNOW, value) }
+
+    /** Christmas year in which the gallery was last switched to Christmas images. */
+    var seasonApplied: Int
+        get() = sp.getInt(KEY_SEASON_APPLIED, 0)
+        set(value) = sp.edit { putInt(KEY_SEASON_APPLIED, value) }
+
+    /** Image source to restore after the season; null when nothing to restore. */
+    var sourceBeforeSeason: String?
+        get() = sp.getString(KEY_SOURCE_BEFORE_SEASON, null)
+        set(value) = sp.edit { putString(KEY_SOURCE_BEFORE_SEASON, value) }
+
     /** Dimmer background and interface from 21:00 to 07:00. */
     var nightMode: Boolean
         get() = sp.getBoolean(KEY_NIGHT, true)
@@ -269,6 +284,9 @@ class Prefs private constructor(private val context: Context) {
         private const val KEY_ASK_PROFILE = "ask_profile_on_wake"
         private const val KEY_AUTO_HIDE = "auto_hide_ui"
         private const val KEY_NIGHT = "night_mode"
+        private const val KEY_SNOW = "snow"
+        private const val KEY_SEASON_APPLIED = "season_applied"
+        private const val KEY_SOURCE_BEFORE_SEASON = "source_before_season"
         private const val KEY_CURRENT_PROFILE = "current_profile"
         private const val KEY_FAVOURITES = "favourites"
         private const val KEY_HIDDEN = "hidden"

@@ -157,4 +157,10 @@
     <string name="key_delete">Delete</string>
     <string name="settings_night">Night mode</string>
     <string name="settings_night_summary">From 9 pm to 7 am, the background and interface dim so they do not dazzle.</string>
+    <string name="source_christmas">Christmas</string>
+    <string name="wallpaper_xmas_night">Christmas night</string>
+    <string name="wallpaper_xmas_lights">Fairy lights</string>
+    <string name="wallpaper_xmas_tree">Christmas tree</string>
+    <string name="settings_snow">Snow over the holidays</string>
+    <string name="settings_snow_summary">Snowflakes drift over the home screen from 1 December to 6 January.</string>
 </resources>

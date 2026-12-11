@@ -27,6 +27,7 @@ import fr.tvluncher.launcher.data.Artworks
 import fr.tvluncher.launcher.data.DisplayedArtwork
 import fr.tvluncher.launcher.data.DockSeeder
 import fr.tvluncher.launcher.data.ImageSource
+import fr.tvluncher.launcher.data.Season
 import fr.tvluncher.launcher.data.Prefs
 import fr.tvluncher.launcher.data.Wallpapers
 import fr.tvluncher.launcher.databinding.ActivityHomeBinding
@@ -808,6 +809,8 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        Season.apply(prefs)
+        updateSnow()
         applyNight()
         if (ProfilePrompt.consume(this)) {
             // Prompts wait: they will show when the picker returns here.
@@ -823,7 +826,15 @@ class HomeActivity : AppCompatActivity() {
         repository.refresh()
     }
 
+    /** Snow only in season, only if wanted, and only while the home screen is visible. */
+    private fun updateSnow() {
+        val on = prefs.snowEnabled && Season.isChristmas()
+        binding.snow.visibility = if (on) View.VISIBLE else View.GONE
+        if (on) binding.snow.start() else binding.snow.stop()
+    }
+
     override fun onStop() {
+        binding.snow.stop()
         statusPill?.stop()
         super.onStop()
     }

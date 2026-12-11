@@ -164,4 +164,10 @@
     <string name="key_delete">Effacer</string>
     <string name="settings_night">Mode nuit</string>
     <string name="settings_night_summary">De 21 h à 7 h, le fond et l\'interface s\'assombrissent pour ne pas éblouir.</string>
+    <string name="source_christmas">Noël</string>
+    <string name="wallpaper_xmas_night">Nuit de Noël</string>
+    <string name="wallpaper_xmas_lights">Guirlandes</string>
+    <string name="wallpaper_xmas_tree">Sapin de Noël</string>
+    <string name="settings_snow">Neige pendant les fêtes</string>
+    <string name="settings_snow_summary">Des flocons tombent doucement sur l\'accueil du 1er décembre au 6 janvier.</string>
 </resources>

@@ -30,7 +30,13 @@ object Wallpapers {
         Wallpaper("aurora", R.drawable.wp_aurora, R.string.wallpaper_aurora),
         Wallpaper("midnight", R.drawable.wp_midnight, R.string.wallpaper_midnight),
         Wallpaper("slate", R.drawable.wp_slate, R.string.wallpaper_slate),
+        Wallpaper("xmas_night", R.drawable.wp_xmas_night, R.string.wallpaper_xmas_night),
+        Wallpaper("xmas_lights", R.drawable.wp_xmas_lights, R.string.wallpaper_xmas_lights),
+        Wallpaper("xmas_tree", R.drawable.wp_xmas_tree, R.string.wallpaper_xmas_tree),
     )
+
+    /** The Christmas ones, also offered as images of the Christmas gallery source. */
+    val christmas: List<Wallpaper> = builtIn.filter { it.id.startsWith("xmas_") }
 
     fun byId(id: String): Wallpaper =
         builtIn.firstOrNull { it.id == id } ?: builtIn.first()
