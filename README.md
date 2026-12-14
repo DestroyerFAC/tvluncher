@@ -40,10 +40,14 @@ Aucune publicité, aucun bandeau sponsorisé, aucune analyse, aucun traceur.
 - **Couleurs assorties** : le dock et le panneau prennent une teinte tirée de
   l'image de fond.
 - **Mode nuit** (21 h – 7 h) : fond et interface assombris ; désactivable.
-- **Noël** (1er décembre – 6 janvier) : la galerie passe automatiquement sur la
-  source *Noël* (trois dessins intégrés — nuit enneigée, guirlandes, sapin — et
-  des photos libres de Wikimedia Commons), puis revient à la source d'avant ;
-  neige animée sur l'accueil, désactivable. Les dessins sont générés par
+- **Feu de cheminée** : un feu de bois animé en fond (boucle vidéo sans raccord,
+  rendue par `scripts/fire/fire.py`) avec son crépitement, synthétisé en direct
+  (`scripts/fire/crackle.py` en est le prototype) ; il continue dans l'écran de
+  veille. Du 1er décembre au 6 janvier, l'accueil l'allume automatiquement puis
+  revient au fond d'avant. Le son se coupe dans les réglages.
+- **Noël** : source *Noël* (trois dessins intégrés — nuit enneigée, guirlandes,
+  sapin — et des photos libres de Wikimedia Commons) et neige animée,
+  désactivable ; jamais de neige devant le feu. Les dessins sont générés par
   `scripts/xmas_wallpapers.py`.
 - **Gestion des applications** : favoris, masquage, infos système, désinstallation.
 

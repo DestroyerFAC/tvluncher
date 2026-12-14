@@ -32,6 +32,7 @@ import fr.tvluncher.launcher.data.Prefs
 import fr.tvluncher.launcher.data.Wallpapers
 import fr.tvluncher.launcher.databinding.ActivityHomeBinding
 import fr.tvluncher.launcher.databinding.ViewQuickPillBinding
+import fr.tvluncher.launcher.fire.FireSound
 import fr.tvluncher.launcher.util.CrashGuard
 import fr.tvluncher.launcher.util.Accent
 import fr.tvluncher.launcher.util.Launch
@@ -86,6 +87,8 @@ class HomeActivity : AppCompatActivity() {
 
     /** Id of the dock app being moved with left/right, or null. */
     private var movingId: String? = null
+
+    private val fireSound = FireSound()
 
     /** Tint of the glass surfaces, taken from the background; null until known. */
     private var accent: Int? = null
@@ -689,9 +692,21 @@ class HomeActivity : AppCompatActivity() {
             if (!prefs.galleryStyle) {
                 shownArtworkId = null
                 binding.artCredit.visibility = View.GONE
+                setFireplace(false)
                 setWallpaper(Wallpapers.load(this@HomeActivity, width, height))
                 return@launch
             }
+
+            if (isFireplace()) {
+                shownArtworkId = null
+                binding.artCredit.visibility = View.GONE
+                // The still frame shows at once and gives the glass its warm tint;
+                // the video covers it as soon as it starts.
+                setWallpaper(androidx.core.content.ContextCompat.getDrawable(this@HomeActivity, R.drawable.fireplace_poster))
+                setFireplace(true)
+                return@launch
+            }
+            setFireplace(false)
 
             if (shownArtworkId == null) {
                 val cached = Artworks.cached(this@HomeActivity)
@@ -827,14 +842,34 @@ class HomeActivity : AppCompatActivity() {
     }
 
     /** Snow only in season, only if wanted, and only while the home screen is visible. */
+    private fun isFireplace(): Boolean =
+        prefs.galleryStyle && ImageSource.of(prefs.imageSource) == ImageSource.FIREPLACE
+
+    /** Starts or stops the fire: the video, its crackle, and no snow in front of it. */
+    private fun setFireplace(on: Boolean) {
+        if (on) {
+            binding.fireplace.visibility = View.VISIBLE
+            binding.fireplace.start()
+            if (prefs.fireSound) fireSound.start() else fireSound.stop()
+        } else {
+            binding.fireplace.stop()
+            binding.fireplace.visibility = View.GONE
+            fireSound.stop()
+        }
+        updateSnow()
+    }
+
     private fun updateSnow() {
-        val on = prefs.snowEnabled && Season.isChristmas()
+        val on = prefs.snowEnabled && Season.isChristmas() && !isFireplace()
         binding.snow.visibility = if (on) View.VISIBLE else View.GONE
         if (on) binding.snow.start() else binding.snow.stop()
     }
 
     override fun onStop() {
         binding.snow.stop()
+        // Silence and stop decoding the moment another app or the screensaver is in front.
+        binding.fireplace.stop()
+        fireSound.stop()
         statusPill?.stop()
         super.onStop()
     }

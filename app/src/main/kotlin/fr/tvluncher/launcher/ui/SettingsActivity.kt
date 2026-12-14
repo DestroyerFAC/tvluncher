@@ -144,6 +144,14 @@ class SettingsActivity : AppCompatActivity() {
             )
 
             add(SettingRow.Header(getString(R.string.settings_section_home)))
+            add(
+                SettingRow.Toggle(
+                    title = getString(R.string.settings_fire_sound),
+                    summary = getString(R.string.settings_fire_sound_summary),
+                    checked = prefs.fireSound,
+                    icon = R.drawable.ic_volume,
+                ) { prefs.fireSound = it; rebuild() }
+            )
             if (Season.isChristmas()) {
                 add(
                     SettingRow.Toggle(

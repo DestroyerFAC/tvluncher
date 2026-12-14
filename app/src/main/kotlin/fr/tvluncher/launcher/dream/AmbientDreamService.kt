@@ -14,6 +14,9 @@ import androidx.core.content.ContextCompat
 import fr.tvluncher.launcher.R
 import fr.tvluncher.launcher.data.Artworks
 import fr.tvluncher.launcher.data.DisplayedArtwork
+import fr.tvluncher.launcher.data.ImageSource
+import fr.tvluncher.launcher.fire.FireSound
+import fr.tvluncher.launcher.fire.FireplaceView
 import fr.tvluncher.launcher.data.Prefs
 import fr.tvluncher.launcher.data.Wallpapers
 import java.util.Date
@@ -50,6 +53,8 @@ class AmbientDreamService : DreamService() {
     private lateinit var credit: View
     private lateinit var artist: TextView
     private lateinit var title: TextView
+    private lateinit var fireplace: FireplaceView
+    private val fireSound = FireSound()
 
     private val timeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = renderTime()
@@ -71,6 +76,7 @@ class AmbientDreamService : DreamService() {
         credit = findViewById(R.id.dreamCredit)
         artist = findViewById(R.id.dreamArtist)
         title = findViewById(R.id.dreamTitle)
+        fireplace = findViewById(R.id.dreamFireplace)
     }
 
     override fun onDreamingStarted() {
@@ -87,6 +93,16 @@ class AmbientDreamService : DreamService() {
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         renderTime()
+
+        val prefs = Prefs.get(this)
+        if (prefs.galleryStyle && ImageSource.of(prefs.imageSource) == ImageSource.FIREPLACE) {
+            // The fire keeps burning through the screensaver, crackle included.
+            front.setImageResource(R.drawable.fireplace_poster)
+            fireplace.visibility = View.VISIBLE
+            fireplace.start()
+            if (prefs.fireSound) fireSound.start()
+            return
+        }
 
         slideshow = scope.launch {
             val width = resources.displayMetrics.widthPixels
@@ -168,6 +184,8 @@ class AmbientDreamService : DreamService() {
     override fun onDreamingStopped() {
         runCatching { unregisterReceiver(timeReceiver) }
         slideshow?.cancel()
+        fireplace.stop()
+        fireSound.stop()
         front.animate().cancel()
         back.animate().cancel()
         super.onDreamingStopped()

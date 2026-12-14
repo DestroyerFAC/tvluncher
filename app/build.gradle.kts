@@ -102,4 +102,6 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    // Gapless looping of the fireplace video; MediaPlayer stalls at each loop.
+    implementation(libs.androidx.media3.exoplayer)
 }

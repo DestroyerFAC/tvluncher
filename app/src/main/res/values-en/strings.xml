@@ -163,4 +163,7 @@
     <string name="wallpaper_xmas_tree">Christmas tree</string>
     <string name="settings_snow">Snow over the holidays</string>
     <string name="settings_snow_summary">Snowflakes drift over the home screen from 1 December to 6 January.</string>
+    <string name="source_fireplace">Fireplace</string>
+    <string name="settings_fire_sound">Fire crackle</string>
+    <string name="settings_fire_sound_summary">The sound of the wood fire while the Fireplace background is on.</string>
 </resources>

@@ -80,6 +80,11 @@ class Prefs private constructor(private val context: Context) {
     fun setHiddenFor(profileId: String, value: Set<String>) =
         sp.edit { putStringSet(scoped(KEY_HIDDEN, profileId), value) }
 
+    /** Crackling sound while the fireplace is on the home screen. */
+    var fireSound: Boolean
+        get() = sp.getBoolean(KEY_FIRE_SOUND, true)
+        set(value) = sp.edit { putBoolean(KEY_FIRE_SOUND, value) }
+
     /** Snow falling over the home screen during the Christmas season. */
     var snowEnabled: Boolean
         get() = sp.getBoolean(KEY_SNOW, true)
@@ -285,7 +290,10 @@ class Prefs private constructor(private val context: Context) {
         private const val KEY_AUTO_HIDE = "auto_hide_ui"
         private const val KEY_NIGHT = "night_mode"
         private const val KEY_SNOW = "snow"
-        private const val KEY_SEASON_APPLIED = "season_applied"
+        // v2: the season now lights the fireplace; re-apply once on devices
+        // that already switched to Christmas pictures this year.
+        private const val KEY_SEASON_APPLIED = "season_applied_v2"
+        private const val KEY_FIRE_SOUND = "fire_sound"
         private const val KEY_SOURCE_BEFORE_SEASON = "source_before_season"
         private const val KEY_CURRENT_PROFILE = "current_profile"
         private const val KEY_FAVOURITES = "favourites"

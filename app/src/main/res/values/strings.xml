@@ -170,4 +170,7 @@
     <string name="wallpaper_xmas_tree">Sapin de Noël</string>
     <string name="settings_snow">Neige pendant les fêtes</string>
     <string name="settings_snow_summary">Des flocons tombent doucement sur l\'accueil du 1er décembre au 6 janvier.</string>
+    <string name="source_fireplace">Feu de cheminée</string>
+    <string name="settings_fire_sound">Crépitement du feu</string>
+    <string name="settings_fire_sound_summary">Le son du feu de bois quand le fond « Feu de cheminée » est affiché.</string>
 </resources>

@@ -27,6 +27,8 @@ enum class ImageSource(val key: String, @StringRes val labelRes: Int) {
     NATURE("nature", R.string.source_nature),
     SPACE("space", R.string.source_space),
     CHRISTMAS("christmas", R.string.source_christmas),
+    /** Not a gallery of images: the home screen plays the fireplace video instead. */
+    FIREPLACE("fireplace", R.string.source_fireplace),
     MIX("mix", R.string.source_mix);
 
     companion object {
@@ -243,7 +245,7 @@ object Artworks {
                 ImageSource.NATURE -> NATURE_QUERIES.firstNotEmpty(::fetchCommons)
                 ImageSource.SPACE -> SPACE_QUERIES.firstNotEmpty(::fetchCommons)
                 ImageSource.CHRISTMAS -> CHRISTMAS_QUERIES.firstNotEmpty(::fetchCommons)
-                ImageSource.MIX -> emptyList()
+                ImageSource.FIREPLACE, ImageSource.MIX -> emptyList()
             }
             if (fetched.isNotEmpty()) {
                 val json = JSONArray().apply { fetched.forEach { put(it.toJson()) } }
