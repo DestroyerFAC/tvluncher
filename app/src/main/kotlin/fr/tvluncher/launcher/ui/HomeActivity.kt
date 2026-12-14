@@ -849,8 +849,17 @@ class HomeActivity : AppCompatActivity() {
     private fun setFireplace(on: Boolean) {
         if (on) {
             binding.fireplace.visibility = View.VISIBLE
-            binding.fireplace.start()
-            if (prefs.fireSound) fireSound.start() else fireSound.stop()
+            // The real video brings its own recorded crackle; the synthesised one
+            // only stands in when the rendered loop plays instead.
+            binding.fireplace.onFallback = { if (prefs.fireSound) fireSound.start() }
+            binding.fireplace.onRealVideo = {
+                binding.artTitle.setText(R.string.fire_real_title)
+                binding.artArtist.setText(R.string.fire_real_credit)
+                binding.artArtist.visibility = View.VISIBLE
+                binding.artCredit.visibility = View.VISIBLE
+            }
+            fireSound.stop()
+            binding.fireplace.start(withSound = prefs.fireSound)
         } else {
             binding.fireplace.stop()
             binding.fireplace.visibility = View.GONE

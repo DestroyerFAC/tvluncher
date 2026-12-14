@@ -166,4 +166,6 @@
     <string name="source_fireplace">Fireplace</string>
     <string name="settings_fire_sound">Fire crackle</string>
     <string name="settings_fire_sound_summary">The sound of the wood fire while the Fireplace background is on.</string>
+    <string name="fire_real_title">Valley Forge Yule Log</string>
+    <string name="fire_real_credit">Gregory Purifoy, National Park Service · public domain</string>
 </resources>

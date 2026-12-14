@@ -172,5 +172,7 @@
     <string name="settings_snow_summary">Des flocons tombent doucement sur l\'accueil du 1er décembre au 6 janvier.</string>
     <string name="source_fireplace">Feu de cheminée</string>
     <string name="settings_fire_sound">Crépitement du feu</string>
-    <string name="settings_fire_sound_summary">Le son du feu de bois quand le fond « Feu de cheminée » est affiché.</string>
+    <string name="settings_fire_sound_summary">Le son du feu de bois (le vrai crépitement de la vidéo, ou un son de synthèse hors connexion) quand le fond « Feu de cheminée » est affiché.</string>
+    <string name="fire_real_title">Valley Forge Yule Log</string>
+    <string name="fire_real_credit">Gregory Purifoy, National Park Service · domaine public</string>
 </resources>

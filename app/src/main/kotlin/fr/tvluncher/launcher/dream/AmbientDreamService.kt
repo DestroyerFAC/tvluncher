@@ -99,8 +99,8 @@ class AmbientDreamService : DreamService() {
             // The fire keeps burning through the screensaver, crackle included.
             front.setImageResource(R.drawable.fireplace_poster)
             fireplace.visibility = View.VISIBLE
-            fireplace.start()
-            if (prefs.fireSound) fireSound.start()
+            fireplace.onFallback = { if (prefs.fireSound) fireSound.start() }
+            fireplace.start(withSound = prefs.fireSound)
             return
         }
 

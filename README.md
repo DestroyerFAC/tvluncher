@@ -40,10 +40,13 @@ Aucune publicité, aucun bandeau sponsorisé, aucune analyse, aucun traceur.
 - **Couleurs assorties** : le dock et le panneau prennent une teinte tirée de
   l'image de fond.
 - **Mode nuit** (21 h – 7 h) : fond et interface assombris ; désactivable.
-- **Feu de cheminée** : un feu de bois animé en fond (boucle vidéo sans raccord,
-  rendue par `scripts/fire/fire.py`) avec son crépitement, synthétisé en direct
-  (`scripts/fire/crackle.py` en est le prototype) ; il continue dans l'écran de
-  veille. Du 1er décembre au 6 janvier, l'accueil l'allume automatiquement puis
+- **Feu de cheminée** : un vrai feu filmé, *Valley Forge Yule Log* (National
+  Park Service, domaine public), lu depuis Wikimedia Commons avec son vrai
+  crépitement ; dix minutes sont gardées en cache puis tournent en boucle sans
+  plus rien télécharger. Hors connexion, un feu de secours prend le relais :
+  une boucle de 16 s sans raccord rendue par `scripts/fire/fire.py`, avec un
+  crépitement synthétisé en direct (`scripts/fire/crackle.py` en est le
+  prototype). Le feu continue dans l'écran de veille. Du 1er décembre au 6 janvier, l'accueil l'allume automatiquement puis
   revient au fond d'avant. Le son se coupe dans les réglages.
 - **Noël** : source *Noël* (trois dessins intégrés — nuit enneigée, guirlandes,
   sapin — et des photos libres de Wikimedia Commons) et neige animée,
